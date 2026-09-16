@@ -1,6 +1,6 @@
 ---
 status: publish
-published: false
+published: true
 title: LD_PRELOAD Hooking
 author: horus
 categories:
