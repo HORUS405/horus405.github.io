@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import * as THREE from 'three';
 import { PROJECTS } from '../content/projects';
 import { ARTICLES } from '../content/articles';
+import { sortArticlesByDate } from '../utils/articles';
 
 interface SectionMeta {
   num: string;
@@ -1908,7 +1909,7 @@ export const ScrollyWorkstation: React.FC = () => {
 
   const currentSection = SECTIONS[activeIdx] || SECTIONS[0];
   const verifiedProjects = PROJECTS.filter((p) => p.status === 'Completed').slice(0, 6);
-  const featuredArticles = ARTICLES.slice(0, 4);
+  const featuredArticles = sortArticlesByDate(ARTICLES).slice(0, 5);
 
   return (
     <div className="relative min-h-screen bg-[#0B0D0C] text-[#E9ECE7] selection:bg-[#B8FF5C] selection:text-[#0B0D0C]">
@@ -1955,17 +1956,15 @@ export const ScrollyWorkstation: React.FC = () => {
             ================================================================= */}
         <section className="scrolly-section" data-label="01 // COLD OPEN">
           <div className="scrolly-panel">
-            <div className="scrolly-kicker">𓅃 Heru · Lab File No. 0x7F454C46 · Alexandria, Egypt</div>
+            <div className="scrolly-kicker">𓅃 Ahmed Khaled · Engineering Student · Alexandria, Egypt</div>
             <h1 className="scrolly-h1">
               HORUS 405
-              <span className="sub">Ahmed Khaled // Systems &amp; Security</span>
+              <span className="sub">I build &amp; reverse-engineer low-level systems</span>
             </h1>
             <p className="scrolly-lead">
-              <strong>Understanding systems by breaking assumptions.</strong> Engineering student
-              at Alexandria University, security researcher, and low-level systems builder
-              exploring how{' '}
-              <span className="hl-green">binaries, embedded hardware, and autonomous machines</span>{' '}
-              actually behave under the hood.
+              <strong>Engineering student &amp; independent technical researcher</strong> focused on{' '}
+              <span className="hl-green">binary exploitation, reverse engineering, and systems programming</span>,
+              while building <span className="hl-amber">embedded hardware and autonomous-system projects</span>.
             </p>
             <div className="scrolly-meta">
               <div>
@@ -2181,7 +2180,7 @@ export const ScrollyWorkstation: React.FC = () => {
                 [ Open Autonomous Systems Lab → ]
               </Link>
               <Link
-                to="/blog/drone-telemetry-security-replay-authentication"
+                to="/blog/uav-telemetry-framing-security"
                 className="font-mono text-xs uppercase tracking-widest text-[#E9ECE7]/70 underline underline-offset-4 hover:text-[#E5A64B]"
               >
                 [ Read Telemetry Security Paper → ]
@@ -2309,13 +2308,13 @@ export const ScrollyWorkstation: React.FC = () => {
                 to="/projects"
                 className="inline-flex items-center gap-2 bg-[#B8FF5C] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#0B0D0C]"
               >
-                All 13 Projects &amp; Specs →
+                All {PROJECTS.length} Projects &amp; Specs →
               </Link>
               <Link
                 to="/blog"
                 className="inline-flex items-center gap-2 border border-[#E9ECE7]/30 bg-[#0B0D0C]/80 px-4 py-2 font-mono text-xs uppercase tracking-widest text-[#E9ECE7] hover:border-[#B8FF5C] hover:text-[#B8FF5C]"
               >
-                All 8 Research Articles →
+                All {ARTICLES.length} Research Articles →
               </Link>
               <Link
                 to="/journal"

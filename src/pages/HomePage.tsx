@@ -116,7 +116,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export const HomePage: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'editorial' | 'scrolly'>('editorial');
+  const [viewMode, setViewMode] = useState<'scrolly' | 'editorial'>('scrolly');
 
   const selectedProjects = SELECTED_PROJECT_SLUGS.map((slug) =>
     PROJECTS.find((p) => p.slug === slug)
@@ -124,26 +124,51 @@ export const HomePage: React.FC = () => {
 
   const latestArticles = sortArticlesByDate(ARTICLES).slice(0, 5);
 
+  const viewSwitcher = (
+    <div
+      className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-1 rounded-sm border border-border-strong bg-bg-primary/95 p-1 backdrop-blur-md shadow-lg font-mono text-[10px] sm:text-[11px] uppercase tracking-wider"
+      role="group"
+      aria-label="Homepage view mode"
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setViewMode('scrolly');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        className={`px-2.5 py-1 rounded-sm transition-colors ${
+          viewMode === 'scrolly'
+            ? 'bg-phosphor text-[#0B0D0C] font-semibold'
+            : 'text-text-secondary hover:text-text-primary'
+        }`}
+      >
+        3D Lab
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setViewMode('editorial');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        className={`px-2.5 py-1 rounded-sm transition-colors ${
+          viewMode === 'editorial'
+            ? 'bg-phosphor text-[#0B0D0C] font-semibold'
+            : 'text-text-secondary hover:text-text-primary'
+        }`}
+      >
+        Editorial
+      </button>
+    </div>
+  );
+
   if (viewMode === 'scrolly') {
     return (
       <div className="relative">
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-1 rounded-sm border border-border-strong bg-bg-primary/95 p-1 shadow-lg font-mono text-[11px]">
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('editorial');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="px-3 py-1.5 bg-phosphor text-[#0B0D0C] font-semibold rounded-sm hover:opacity-90 transition-opacity"
-          >
-            ← Back to Editorial Dossier
-          </button>
-        </div>
-
+        {viewSwitcher}
         <Suspense
           fallback={
-            <div className="min-h-[70vh] flex items-center justify-center font-mono text-xs text-text-muted">
-              Loading interactive 3D lab environment...
+            <div className="min-h-screen flex items-center justify-center bg-[#0B0D0C] font-mono text-xs text-text-muted">
+              Initializing HORUS405 Eagle &amp; Drone 3D Workstation...
             </div>
           }
         >
@@ -154,7 +179,8 @@ export const HomePage: React.FC = () => {
   }
 
   return (
-    <div className="pb-20 space-y-20 sm:space-y-24">
+    <div className="relative pb-20 space-y-20 sm:space-y-24">
+      {viewSwitcher}
       {/* =====================================================================
           HERO SECTION — Technical Research Dossier
           ===================================================================== */}
