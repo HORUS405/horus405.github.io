@@ -6,7 +6,7 @@
 
 ال PE هو اختصار لPortable Executable يعتبر file format ل executables زي مثلا (.exe , .dll , .sys) او غيره في windows و برضه يعتبر data structure فيه معلومات بتقول للwindows loader معلومات عن الexecutable و ايه الحاجات الي بيحتاجها عشان يقدر يشتغل زي مثلا  ( dynamic library references for linking, API export, import tables, resource management data, and TLS data.)
 
-اي PE structure بيتكون من 7 headers هم (**DOS Header, DOS Stub, PE File Header, Image Optional Header, Section Table, Data Dictionaries, and Sections.**) كل header فيهم له وظيفة معينة و بيحتوي على معلومات لها علاقة بالفايل ده .
+اي PE structure بيتكون من 7 أجزاء رئيسية هم (**DOS Header, DOS Stub, PE File Header, Image Optional Header, Section Table, Data Directories, and Sections.**) كل جزء فيهم له وظيفة معينة و بيحتوي على معلومات لها علاقة بالفايل ده .
 
 ---
 
@@ -24,9 +24,9 @@
 
 ---
 ### DOS stub :![](/assets/img/images/Pasted%20image%2020241122181827.png)
-تاني حاجة هلاقيها معانا هي DOS stub هو برنامج او كود صغير بيتشغل تلقائي في اي برنامج  وظيفته بس انه لو البرنامج حاول حد يشغله على الDOS هيطبع الerror 
-"This program cannot be run in DOS mode." 
-ده و بعد كدة هيحصله termination
+تاني حاجة هنلاقيها معانا هي **DOS Stub**، وهو برنامج 16-bit صغير موجود لأغراض التوافق مع أنظمة MS-DOS القديمة فقط. في التشغيل العادي على Windows، الـ Windows PE Loader لا يشغّل الـ DOS Stub أصلاً — بل يقرأ قيمة `e_lfanew` من الـ DOS Header ويقفز مباشرة إلى الـ `NT Headers` لتحميل البرنامج. أما إذا حاول شخص تشغيل الملف داخل بيئة MS-DOS القديمة، فعندها فقط يتنفذ الـ DOS Stub ويطبع الرسالة:
+`"This program cannot be run in DOS mode."`
+وبعدها ينهي التنفيذ مباشرة.
 summary : (credit to :https://0xrick.github.io/images/wininternals/pe3/12.png )
 
 ![](/assets/img/images/12.png)

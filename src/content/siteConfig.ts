@@ -8,14 +8,14 @@ export const SITE_CONFIG = {
     roleLine: 'Engineering Student · Alexandria, Egypt',
     university: 'Faculty of Engineering, Alexandria University',
     departmentFocus: 'Computer & Communication Engineering Interest',
-    focusLine: 'Security Research / Low-Level Systems / Autonomous Systems',
+    focusLine: 'Binary Exploitation · Reverse Engineering · Low-Level Systems',
     philosophy:
       'Understand the system. Investigate its boundaries. Build it. Test it. Document what you discover.',
     centralMessage:
-      'I investigate how software and hardware work, how complex systems fail, and how to engineer more reliable and secure systems — from individual binaries to embedded devices and autonomous machines.',
-    heroHeadline: 'Understanding systems by breaking assumptions.',
+      'An engineering student exploring software security and low-level systems through binary exploitation, reverse engineering, and hands-on engineering.',
+    heroHeadline: 'I build and reverse-engineer low-level systems.',
     heroSupporting:
-      'Engineering student. Security enthusiast. Systems builder. Exploring how software, hardware, and autonomous machines work — and how to make them more secure.',
+      "I'm an engineering student focused on binary exploitation, reverse engineering, and systems programming. I explore software security through hands-on research and controlled environments, while building embedded hardware and autonomous-system projects.",
   },
 
   alexEagles: {
@@ -36,11 +36,11 @@ export const SITE_CONFIG = {
       category: 'Code & Repositories',
     },
     legacyBlog: {
-      label: 'Jekyll Research Archive',
-      handle: 'horus405.github.io',
-      url: 'https://horus405.github.io/',
+      label: 'Legacy Jekyll Archive',
+      handle: 'legacy-jekyll-blog branch',
+      url: 'https://github.com/HORUS405/horus405.github.io/tree/legacy-jekyll-blog',
       verified: true,
-      category: 'Technical Publication',
+      category: 'Historical Archive',
     },
     hackTheBox: {
       label: 'Hack The Box',
@@ -96,14 +96,7 @@ export const SITE_CONFIG = {
       handle: 'ahmedkhaled201690@gmail.com',
       url: 'mailto:ahmedkhaled201690@gmail.com',
       verified: true,
-      category: 'Direct Dispatch',
-    },
-    discord: {
-      label: 'Discord',
-      handle: 'horus405',
-      url: '',
-      verified: true,
-      category: 'Direct Dispatch',
+      category: 'Direct Contact',
     },
   },
 

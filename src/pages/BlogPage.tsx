@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, ArrowRight, RotateCcw } from 'lucide-react';
 import { ARTICLES, BLOG_CATEGORIES } from '../content/articles';
+import { sortArticlesByDate } from '../utils/articles';
 
 export const BlogPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -9,6 +10,8 @@ export const BlogPage: React.FC = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const sortedArticles = useMemo(() => sortArticlesByDate(ARTICLES), []);
 
   useEffect(() => {
     const c = searchParams.get('category');
@@ -31,7 +34,7 @@ export const BlogPage: React.FC = () => {
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ARTICLES.filter((art) => {
+    return sortedArticles.filter((art) => {
       const matchesCat =
         selectedCategory === 'All' || art.category === selectedCategory;
       const matchesSearch =

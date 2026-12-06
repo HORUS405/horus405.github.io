@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(166,232,88,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0B0D0C"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect x="64" y="64" width="1072" height="502" fill="none" stroke="#252A26" stroke-width="2"/>
+  <rect x="64" y="64" width="1072" height="4" fill="#A6E858"/>
+  <text x="112" y="152" fill="#A6E858" font-family="monospace" font-size="22" letter-spacing="4">AHMED KHALED / HORUS405 — TECHNICAL RESEARCH DOSSIER</text>
+  <text x="112" y="258" fill="#EAECE8" font-family="sans-serif" font-weight="700" font-size="60">I build and reverse-engineer</text>
+  <text x="112" y="330" fill="#EAECE8" font-family="sans-serif" font-weight="700" font-size="60">low-level systems.</text>
+  <text x="112" y="408" fill="#9CA39C" font-family="sans-serif" font-size="26">Binary Exploitation · Reverse Engineering · Systems Programming</text>
+  <text x="112" y="448" fill="#DDA14B" font-family="monospace" font-size="22">Embedded Hardware (STM32 / ESP32) · Autonomous Systems</text>
+  <text x="112" y="524" fill="#6C736C" font-family="monospace" font-size="20">https://horus405.github.io/</text>
+</svg>

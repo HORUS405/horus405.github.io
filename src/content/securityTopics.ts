@@ -37,7 +37,7 @@ export const SECURITY_TOPICS: SecurityTopicArea[] = [
       'PE (Portable Executable) header and Windows architecture fundamentals (Ongoing Study)',
     ],
     tools: ['IDA Pro 9.1', 'Ghidra', 'Binary Ninja', 'GDB / pwndbg', 'readelf', 'objdump', 'strace / ltrace'],
-    publishedFindingsSlugs: ['ld-preload-hooking', 'stripped-and-unstripped-binaries', 'n1njashop-icmtc-2025'],
+    publishedFindingsSlugs: ['ld-preload-hooking', 'stripped-and-unstripped-binaries', 'n1njashop-icmtc-2025', 'what-is-pe'],
     labNotesSlugs: ['elf-got-plt-dynamic-linking'],
     relatedProjectSlugs: ['custom-elf-packer-parser', 'chip8-emulator-c', 'c-bank-management-system'],
     labEnvironmentNote:
@@ -80,7 +80,7 @@ export const SECURITY_TOPICS: SecurityTopicArea[] = [
     ],
     tools: ['JADX-GUI', 'JEB Decompiler', 'Frida', 'ADB', 'Androguard', 'Android Studio'],
     publishedFindingsSlugs: [],
-    labNotesSlugs: ['ld-preload-hooking'],
+    labNotesSlugs: [],
     relatedProjectSlugs: ['android-security-experiments'],
     labEnvironmentNote:
       'Documented across 14+ local laboratory notebooks (Android BlackBelt & Hextree labs) using dedicated Android emulator instances.',

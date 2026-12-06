@@ -5,22 +5,22 @@
 :root,
 html.dark {
   --bg-primary: #0B0D0C;
-  --bg-secondary: #121613;
-  --bg-elevated: #171C18;
+  --bg-secondary: #121513;
+  --bg-elevated: #171B18;
   --bg-code: #080A09;
-  --text-primary: #E9ECE7;
-  --text-secondary: #969D96;
-  --text-muted: #646B64;
-  --border-subtle: #292E29;
-  --border-strong: #3A423A;
-  --accent-green: #B8FF5C;
-  --accent-green-dim: rgba(184, 255, 92, 0.16);
-  --accent-green-surface: rgba(184, 255, 92, 0.06);
-  --accent-amber: #E5A64B;
-  --accent-amber-dim: rgba(229, 166, 75, 0.18);
-  --accent-amber-surface: rgba(229, 166, 75, 0.07);
-  --grid-line: rgba(184, 255, 92, 0.035);
-  --amber-grid-line: rgba(229, 166, 75, 0.04);
+  --text-primary: #EAECE8;
+  --text-secondary: #9CA39C;
+  --text-muted: #6C736C;
+  --border-subtle: #252A26;
+  --border-strong: #373F38;
+  --accent-green: #A6E858;
+  --accent-green-dim: rgba(166, 232, 88, 0.14);
+  --accent-green-surface: rgba(166, 232, 88, 0.055);
+  --accent-amber: #DDA14B;
+  --accent-amber-dim: rgba(221, 161, 75, 0.16);
+  --accent-amber-surface: rgba(221, 161, 75, 0.065);
+  --grid-line: rgba(166, 232, 88, 0.028);
+  --amber-grid-line: rgba(221, 161, 75, 0.032);
 }
 
 html.light {
@@ -48,6 +48,11 @@ html.light {
     scroll-behavior: smooth;
     background-color: var(--bg-primary);
     color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
