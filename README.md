@@ -1,35 +1,88 @@
-# HORUS405 Technical Security Research Blog (`horus405.github.io`)
+# HORUS405 — Cybersecurity Research, Low-Level Systems & Autonomous Engineering Portfolio
 
-![Platform](https://img.shields.io/badge/Static_Site-Jekyll_Chirpy-CC0000?style=flat-square&logo=jekyll&logoColor=white)
-![Focus](https://img.shields.io/badge/Focus-Reverse_Engineering_%26_CTF-00FF88?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-00FF88?style=flat-square)
+Production-quality personal portfolio, technical research publication, embedded hardware workbench, and autonomous drone engineering showcase for **HORUS405 (Ahmed Khaled)** — Faculty of Engineering, Alexandria University.
 
-Source repository for [**horus405.github.io**](https://horus405.github.io/) — a technical publication documenting reverse engineering notes, binary exploitation write-ups, Linux internals, and Hack The Box walkthroughs.
+> *"Understand the system. Investigate its boundaries. Build it. Test it. Document what you discover."*
 
 ---
 
-## Published Research & Write-ups
+## Architecture & Directory Structure
 
-- **LD_PRELOAD Hooking** — Runtime function interposition on Linux ELF binaries
-- **ICMTC 2025 — `n1njaShop v1.0`** — Struct memory corruption and function-pointer hijack write-up
-- **CMU Bomb Lab Walkthrough** — x86-64 disassembly and phase-by-phase reverse engineering
-- **What is PE? (Parts 1 & 2)** — Windows Portable Executable format internals
-- **Stripped vs. Unstripped Binaries** — Symbol tables, ELF sections, and reversing strategies
-- **Hack The Box Walkthroughs** — `PC`, `Sau`, and `Claw`
-
----
-
-## Local Development
-
-```bash
-bundle install
-bundle exec jekyll serve
+```text
+d:\website\
+├── public/
+│   ├── favicon.svg              # Abstract geometric Horus reticle emblem
+│   ├── feed.xml                 # RSS 2.0 Technical Publication Feed
+│   ├── robots.txt               # Crawler configuration
+│   └── sitemap.xml              # Complete XML Sitemap
+├── src/
+│   ├── content/                 # Content-Driven Configuration (Separated from UI)
+│   │   ├── articles/            # Standalone Markdown (.md) Research Articles
+│   │   │   ├── ld-preload-hooking.md
+│   │   │   ├── n1njashop-icmtc-2025.md
+│   │   │   ├── stripped-and-unstripped-binaries.md
+│   │   │   ├── elf-got-plt-dynamic-linking.md
+│   │   │   ├── esp32-s3-usbc-hardware-architecture.md
+│   │   │   ├── uav-telemetry-framing-security.md
+│   │   │   ├── htb-sau-walkthrough.md
+│   │   │   └── htb-pc-walkthrough.md
+│   │   ├── articles.ts          # Article metadata registry & reading-time estimator
+│   │   ├── projects.ts          # Portfolio projects, Altium BOMs & Drone templates (A-E)
+│   │   ├── securityTopics.ts    # 6 Security Research domains (Published vs Lab Notes)
+│   │   ├── journal.ts           # Chronological Engineering Journal entries
+│   │   └── siteConfig.ts        # Identity, Alex Eagles context, Currently Exploring & Toolbox
+│   ├── components/
+│   │   ├── HorusEmblem.tsx      # Geometric Horus falcon-eye vector emblem
+│   │   ├── Navbar.tsx           # Responsive navigation, Command Palette trigger & Theme toggle
+│   │   ├── Footer.tsx           # Swiss editorial footer & ethics statement
+│   │   ├── CommandPalette.tsx   # Global Ctrl+K / Cmd+K quick navigation & search
+│   │   ├── TechnicalDiagrams.tsx# Interactive Hero schematic & SVG architecture diagrams
+│   │   ├── MarkdownRenderer.tsx # Syntax highlighter, Copy buttons, Callouts, Tables & Math
+│   │   └── StatusBadge.tsx      # Completed / In Progress / Experimental / Planned badges
+│   └── pages/
+│       ├── HomePage.tsx
+│       ├── ProjectsPage.tsx
+│       ├── ProjectDetailPage.tsx
+│       ├── SecurityResearchPage.tsx
+│       ├── EmbeddedSystemsPage.tsx
+│       ├── AutonomousSystemsPage.tsx
+│       ├── BlogPage.tsx
+│       ├── ArticlePage.tsx
+│       ├── JournalPage.tsx
+│       ├── AboutPage.tsx
+│       ├── ContactPage.tsx
+│       └── NotFoundPage.tsx
+├── scripts/
+│   └── generate-static-meta.mjs # Static route pre-generator for GitHub Pages (dist/)
+├── dist/                        # Compiled production bundle ready for static deployment
+└── serve.py                     # Instant zero-dependency local server for Windows/Linux
 ```
 
-The site will be served locally at `http://127.0.0.1:4000`.
+---
+
+## Running & Building the Website
+
+### 1. Instant Local Preview (Windows PowerShell)
+A pre-compiled production build is located in `dist/` and can be served immediately via Python:
+```powershell
+python serve.py
+# Open http://localhost:4173
+```
+
+### 2. Development & Rebuild (Node.js / WSL)
+```bash
+npm run dev      # Start Vite development server on http://localhost:5173
+npm run build    # Type-check and compile production static bundle into dist/
+```
 
 ---
 
-## License
+## Adding or Updating Content
 
-This project is licensed under the [MIT License](LICENSE).
+1. **Adding a New Blog Article**:
+   - Create a `.md` file in `src/content/articles/` using the 12-section research template.
+   - Register its metadata entry in `src/content/articles.ts`.
+2. **Updating "Currently Exploring" or Toolbox Statuses**:
+   - Edit `currentlyExploring` or `TOOLBOX_GROUPS` in `src/content/siteConfig.ts`.
+3. **Updating Alex Eagles Role or Project Statuses**:
+   - Edit `SITE_CONFIG.alexEagles` in `src/content/siteConfig.ts` or update project status badges (`Completed`, `In Progress`, `Experimental`, `Planned`) in `src/content/projects.ts`.

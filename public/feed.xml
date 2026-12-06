@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>HORUS405 — Security Research, Low-Level Systems &amp; Autonomous Engineering</title>
+    <link>https://horus405.github.io/</link>
+    <description>Technical write-ups, binary exploitation research, C systems engineering, custom STM32/ESP32 PCB documentation, and autonomous drone telemetry notes by Ahmed Khaled (HORUS405).</description>
+    <language>en-us</language>
+    <atom:link href="https://horus405.github.io/feed.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>Telemetry Framing, Replay Resistance &amp; SITL Fault Injection in Autonomous Drone Links</title>
+      <link>https://horus405.github.io/blog/uav-telemetry-framing-security</link>
+      <guid>https://horus405.github.io/blog/uav-telemetry-framing-security</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 +0300</pubDate>
+      <category>Drone Engineering</category>
+      <description>Evaluating authentication tags, 64-packet sliding sequence windows for anti-replay defense, and software-in-the-loop (SITL) fault injection for resilient UAV telemetry links.</description>
+    </item>
+
+    <item>
+      <title>Designing the AE27-HW ESP32-S3 USB-C Development Board: Power, ESD &amp; Auto-Reset Architecture</title>
+      <link>https://horus405.github.io/blog/esp32-s3-usbc-hardware-architecture</link>
+      <guid>https://horus405.github.io/blog/esp32-s3-usbc-hardware-architecture</guid>
+      <pubDate>Wed, 02 Sep 2026 00:00:00 +0300</pubDate>
+      <category>Embedded Engineering</category>
+      <description>Engineering documentation for the custom AE27-HW ESP32-S3-MINI-1-N8 PCB in Altium Designer, covering USB-C CC pull-downs, TL1963A 1.5A LDO decoupling, AQ3045 TVS protection, and FT231XQ auto-reset logic.</description>
+    </item>
+
+    <item>
+      <title>LD_PRELOAD Function Hooking: Intercepting Runtime Library Calls on Linux</title>
+      <link>https://horus405.github.io/blog/ld-preload-hooking</link>
+      <guid>https://horus405.github.io/posts/LD_PRELOAD-Hooking/</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 +0300</pubDate>
+      <category>Linux and Systems</category>
+      <description>How to alter a compiled ELF binary’s password verification behavior at runtime without patching a single byte on disk, using dynamic linker symbol interposition (LD_PRELOAD and dlsym RTLD_NEXT).</description>
+    </item>
+
+    <item>
+      <title>n1njaShop v1.0 — Backup Binary Reversing &amp; Struct Function-Pointer Overflow (ICMTC 2025)</title>
+      <link>https://horus405.github.io/blog/n1njashop-icmtc-2025</link>
+      <guid>https://horus405.github.io/posts/n1njaShop-v1.0-Web-ChallengeWriteup-ICMTC-2025/</guid>
+      <pubDate>Sat, 28 Jun 2025 00:00:00 +0300</pubDate>
+      <category>Binary Exploitation</category>
+      <description>Reversing a 64-bit ELF backup utility extracted via LFI in ICMTC 2025, reconstructing its 144-byte C struct in IDA, bypassing a 20-char repetition filter, and overwriting a handler pointer to execute admin_backup_handler.</description>
+    </item>
+
+    <item>
+      <title>ELF Dynamic Linking Internals: Procedure Linkage Table (PLT) &amp; Global Offset Table (GOT)</title>
+      <link>https://horus405.github.io/blog/elf-got-plt-dynamic-linking</link>
+      <guid>https://horus405.github.io/blog/elf-got-plt-dynamic-linking</guid>
+      <pubDate>Fri, 14 Feb 2025 00:00:00 +0300</pubDate>
+      <category>Reverse Engineering</category>
+      <description>Dissecting how dynamically linked Linux binaries resolve shared library symbols lazily via _dl_runtime_resolve, how GOT overwrites work in memory corruption labs, and how Full RELRO hardens the binary.</description>
+    </item>
+
+    <item>
+      <title>HackTheBox — Sau Machine Walkthrough: SSRF Chaining &amp; Service Enumeration</title>
+      <link>https://horus405.github.io/blog/htb-sau-walkthrough</link>
+      <guid>https://horus405.github.io/posts/Sau-Walkthrough/</guid>
+      <pubDate>Mon, 10 Jul 2023 00:00:00 +0300</pubDate>
+      <category>Web Security</category>
+      <description>Step-by-step walkthrough of the HackTheBox Sau machine: leveraging request-baskets SSRF (CVE-2023-27163) to reach an internal filtered Maltrail instance, command injection, and systemd pager privilege escalation.</description>
+    </item>
+
+    <item>
+      <title>Stripped vs. Unstripped ELF Binaries: Locating main() Without Symbol Tables</title>
+      <link>https://horus405.github.io/blog/stripped-and-unstripped-binaries</link>
+      <guid>https://horus405.github.io/posts/Stripped-and-Unstripped-Binaries/</guid>
+      <pubDate>Sat, 01 Jul 2023 00:00:00 +0300</pubDate>
+      <category>Reverse Engineering</category>
+      <description>Understanding the structural difference between stripped (gcc -s) and unstripped ELF binaries, and tracing execution from the e_entry (_start) header through __libc_start_main in GDB to recover main().</description>
+    </item>
+
+    <item>
+      <title>HackTheBox — PC Machine Walkthrough: gRPC Enumeration, SQLi &amp; Local Port Forwarding</title>
+      <link>https://horus405.github.io/blog/htb-pc-walkthrough</link>
+      <guid>https://horus405.github.io/posts/PC-Walkthrough/</guid>
+      <pubDate>Tue, 30 May 2023 00:00:00 +0300</pubDate>
+      <category>Web Security</category>
+      <description>Enumerating an exposed gRPC reflection endpoint with grpcui, exploiting authenticated SQL injection in protobuf service handlers, and tunneling internal localhost services via SSH.</description>
+    </item>
+  </channel>
+</rss>

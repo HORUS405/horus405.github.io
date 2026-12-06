@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://horus405.github.io/</loc><priority>1.0</priority></url>
+  <url><loc>https://horus405.github.io/projects</loc><priority>0.9</priority></url>
+  <url><loc>https://horus405.github.io/security</loc><priority>0.9</priority></url>
+  <url><loc>https://horus405.github.io/embedded</loc><priority>0.9</priority></url>
+  <url><loc>https://horus405.github.io/autonomous</loc><priority>0.9</priority></url>
+  <url><loc>https://horus405.github.io/blog</loc><priority>0.9</priority></url>
+  <url><loc>https://horus405.github.io/journal</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/about</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/projects/chip8-emulator-c</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/projects/c-bank-management-system</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/projects/mars-ops-colony-simulator</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/projects/autorat-recon-automation</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/nuclei-radar-aggregator</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/docker-flask-microservices-lab</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/bat-cave-cybersecurity-vault</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/custom-elf-packer-parser</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/android-security-experiments</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/drone-telemetry-dashboard</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/autonomous-drone-simulation</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/multi-drone-coordination-simulator</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/secure-drone-comms-lab</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/projects/embedded-flight-system-experiments</loc><priority>0.7</priority></url>
+  <url><loc>https://horus405.github.io/blog/ld-preload-hooking</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/n1njashop-icmtc-2025</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/esp32-s3-usbc-hardware-architecture</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/stripped-and-unstripped-binaries</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/elf-got-plt-dynamic-linking</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/uav-telemetry-framing-security</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/what-is-pe</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/htb-sau-walkthrough</loc><priority>0.8</priority></url>
+  <url><loc>https://horus405.github.io/blog/htb-pc-walkthrough</loc><priority>0.8</priority></url>
+</urlset>

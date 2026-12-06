@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="8" fill="#0B0D0C" stroke="#292E29" stroke-width="2"/>
+  <!-- Abstract Geometric Horus Falcon Eye & Aerospace Reticle -->
+  <path d="M10 30L24 20H44L54 30L42 38H24L10 30Z" stroke="#B8FF5C" stroke-width="2.2" stroke-linejoin="miter"/>
+  <circle cx="33" cy="29" r="5" fill="#B8FF5C"/>
+  <circle cx="33" cy="29" r="2" fill="#0B0D0C"/>
+  <!-- Lower Horus Geometric Marking / Telemetry Vector -->
+  <path d="M33 38V50L25 54" stroke="#E5A64B" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M39 38L47 47" stroke="#B8FF5C" stroke-width="2" stroke-linecap="square"/>
+  <rect x="8" y="8" width="4" height="4" fill="#292E29"/>
+  <rect x="52" y="8" width="4" height="4" fill="#292E29"/>
+</svg>

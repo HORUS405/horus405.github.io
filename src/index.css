@@ -1,0 +1,464 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.dark {
+  --bg-primary: #0B0D0C;
+  --bg-secondary: #121613;
+  --bg-elevated: #171C18;
+  --bg-code: #080A09;
+  --text-primary: #E9ECE7;
+  --text-secondary: #969D96;
+  --text-muted: #646B64;
+  --border-subtle: #292E29;
+  --border-strong: #3A423A;
+  --accent-green: #B8FF5C;
+  --accent-green-dim: rgba(184, 255, 92, 0.16);
+  --accent-green-surface: rgba(184, 255, 92, 0.06);
+  --accent-amber: #E5A64B;
+  --accent-amber-dim: rgba(229, 166, 75, 0.18);
+  --accent-amber-surface: rgba(229, 166, 75, 0.07);
+  --grid-line: rgba(184, 255, 92, 0.035);
+  --amber-grid-line: rgba(229, 166, 75, 0.04);
+}
+
+html.light {
+  --bg-primary: #F4F5F2;
+  --bg-secondary: #EAECE7;
+  --bg-elevated: #FFFFFF;
+  --bg-code: #111513;
+  --text-primary: #111513;
+  --text-secondary: #4A524A;
+  --text-muted: #707870;
+  --border-subtle: #D0D6CE;
+  --border-strong: #A8B2A6;
+  --accent-green: #2B6E1A;
+  --accent-green-dim: rgba(43, 110, 26, 0.15);
+  --accent-green-surface: rgba(43, 110, 26, 0.06);
+  --accent-amber: #B26710;
+  --accent-amber-dim: rgba(178, 103, 16, 0.16);
+  --accent-amber-surface: rgba(178, 103, 16, 0.07);
+  --grid-line: rgba(17, 21, 19, 0.045);
+  --amber-grid-line: rgba(178, 103, 16, 0.055);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Focus ring for strict keyboard accessibility */
+  :focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+  }
+}
+
+/* Technical Laboratory Grid & Blueprint Backgrounds */
+.bg-lab-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-aerospace-grid {
+  background-image:
+    linear-gradient(to right, var(--amber-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--amber-grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* ============================================================================
+   HORUS405 SCROLLYTELLING WORKSTATION (Inspired by mahmoudswelam / Lab File)
+   ============================================================================ */
+
+.scrolly-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.scrolly-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(
+    ellipse at 54% 48%,
+    transparent 38%,
+    rgba(6, 8, 7, 0.52) 78%,
+    rgba(4, 6, 5, 0.92) 100%
+  );
+}
+
+.scrolly-grain {
+  position: fixed;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.085;
+  mix-blend-mode: overlay;
+  animation: grainShift 1.4s steps(4) infinite;
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -2%); }
+}
+
+.scrolly-sec-num {
+  position: fixed;
+  bottom: 26px;
+  left: 36px;
+  z-index: 12;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(233, 236, 231, 0.55);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrolly-rail {
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.scrolly-rail button {
+  width: 22px;
+  height: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.scrolly-rail button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 5px;
+  width: 8px;
+  height: 1.5px;
+  background: rgba(233, 236, 231, 0.28);
+  transition: width 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.scrolly-rail button:hover::after {
+  width: 14px;
+  background: rgba(233, 236, 231, 0.65);
+}
+
+.scrolly-rail button.active::after {
+  width: 22px;
+  background: #B8FF5C;
+  box-shadow: 0 0 8px rgba(184, 255, 92, 0.55);
+}
+
+.scrolly-rail button.active-amber::after {
+  width: 22px;
+  background: #E5A64B;
+  box-shadow: 0 0 8px rgba(229, 166, 75, 0.55);
+}
+
+.scrolly-section {
+  min-height: 100vh;
+  padding: 13vh 6vw 11vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.scrolly-panel {
+  max-width: 500px;
+  position: relative;
+}
+
+.scrolly-panel::before {
+  content: "";
+  position: absolute;
+  inset: -28px -36px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 36% 50%,
+    rgba(11, 13, 12, 0.84) 0%,
+    rgba(11, 13, 12, 0.52) 58%,
+    transparent 86%
+  );
+}
+
+.scrolly-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(233, 236, 231, 0.58);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scrolly-kicker::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: #B8FF5C;
+}
+
+.scrolly-kicker.amber::before {
+  background: #E5A64B;
+}
+
+.scrolly-h1,
+.scrolly-h2 {
+  font-family: 'Archivo', 'Space Grotesk', sans-serif;
+  font-variation-settings: "wdth" 74, "wght" 860;
+  text-transform: uppercase;
+  font-weight: 860;
+  line-height: 0.91;
+  letter-spacing: 0.015em;
+  color: #E9ECE7;
+  text-shadow: 0 2px 24px rgba(11, 13, 12, 0.95);
+}
+
+.scrolly-h1 {
+  font-size: clamp(50px, 7.6vw, 104px);
+  margin-bottom: 20px;
+}
+
+.scrolly-h1 .sub {
+  display: block;
+  font-size: 0.36em;
+  letter-spacing: 0.2em;
+  color: rgba(233, 236, 231, 0.65);
+  margin-top: 12px;
+  font-variation-settings: "wdth" 90, "wght" 620;
+}
+
+.scrolly-h2 {
+  font-size: clamp(36px, 4.8vw, 66px);
+  margin-bottom: 18px;
+}
+
+.scrolly-lead {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: rgba(233, 236, 231, 0.8);
+  margin-bottom: 18px;
+  text-shadow: 0 1px 14px rgba(11, 13, 12, 0.95);
+}
+
+.scrolly-lead strong {
+  color: #E9ECE7;
+  font-weight: 600;
+}
+
+.scrolly-lead .hl-green {
+  color: #B8FF5C;
+}
+
+.scrolly-lead .hl-amber {
+  color: #E5A64B;
+}
+
+.scrolly-meta {
+  border-top: 1px solid rgba(233, 236, 231, 0.2);
+  padding-top: 14px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: rgba(233, 236, 231, 0.56);
+}
+
+.scrolly-meta b {
+  display: block;
+  color: #E9ECE7;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.scrolly-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.scrolly-tags span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border: 1px solid rgba(233, 236, 231, 0.22);
+  color: rgba(233, 236, 231, 0.82);
+  background: rgba(11, 13, 12, 0.55);
+}
+
+.scrolly-tags span.green {
+  border-color: rgba(184, 255, 92, 0.42);
+  color: #B8FF5C;
+  background: rgba(184, 255, 92, 0.06);
+}
+
+.scrolly-tags span.amber {
+  border-color: rgba(229, 166, 75, 0.42);
+  color: #E5A64B;
+  background: rgba(229, 166, 75, 0.06);
+}
+
+.scrolly-links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 22px;
+  border-top: 1px solid rgba(233, 236, 231, 0.22);
+}
+
+.scrolly-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(233, 236, 231, 0.16);
+  color: #E9ECE7;
+  text-decoration: none;
+  font-family: 'Archivo', 'Space Grotesk', sans-serif;
+  font-variation-settings: "wdth" 82, "wght" 720;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: padding-left 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.scrolly-links a span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: rgba(233, 236, 231, 0.55);
+  text-transform: none;
+  font-variation-settings: normal;
+}
+
+.scrolly-links a:hover {
+  padding-left: 14px;
+  background: rgba(184, 255, 92, 0.06);
+  color: #B8FF5C;
+}
+
+.scrolly-links a:hover span {
+  color: #B8FF5C;
+}
+
+.scrolly-scroll-cue {
+  position: absolute;
+  bottom: 26px;
+  left: 6vw;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(233, 236, 231, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scrolly-scroll-cue i {
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  background: rgba(184, 255, 92, 0.55);
+  position: relative;
+  overflow: hidden;
+}
+
+.scrolly-scroll-cue i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #B8FF5C;
+  animation: cueSlide 1.8s ease-in-out infinite;
+}
+
+@keyframes cueSlide {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+@media (max-width: 720px) {
+  .scrolly-section {
+    padding: 12vh 6vw 40vh;
+    align-items: flex-start;
+  }
+  .scrolly-panel {
+    max-width: 100%;
+    background: rgba(11, 13, 12, 0.84);
+    padding: 20px 18px;
+    border: 1px solid rgba(233, 236, 231, 0.16);
+    backdrop-filter: blur(4px);
+  }
+  .scrolly-panel::before {
+    display: none;
+  }
+  .scrolly-rail {
+    display: none;
+  }
+  .scrolly-sec-num {
+    left: 6vw;
+    bottom: 14px;
+  }
+}
