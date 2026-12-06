@@ -767,6 +767,18 @@ export const ScrollyWorkstation: React.FC = () => {
 
       const parts: THREE.Group[] = [];
       const spinners: THREE.Group[] = [];
+      const downwashRings: { mesh: THREE.LineSegments; baseY: number; phase: number; mat: THREE.ShaderMaterial }[] = [];
+      const strobeLeds: { mat: THREE.MeshBasicMaterial; phase: number; doubleFlash?: boolean; baseColor: number }[] = [];
+      const rfWaveRings: { mesh: THREE.LineSegments; mat: THREE.ShaderMaterial; phase: number; origin: THREE.Vector3 }[] = [];
+      let gimbalYawPivot: THREE.Group | null = null;
+      let gimbalPitchPivot: THREE.Group | null = null;
+      let lidarConeMat: THREE.MeshBasicMaterial | null = null;
+      let rotorDiscMats: THREE.MeshBasicMaterial[] = [];
+
+      // Smooth pointer-reactive banking state
+      let bankPitch = 0;
+      let bankRoll = 0;
+      let bankYaw = 0;
 
       interface PartOpts {
         explode: [number, number, number];
@@ -859,7 +871,7 @@ export const ScrollyWorkstation: React.FC = () => {
       };
 
       // =======================================================================
-      // 1. CARBON-FIBER QUADROTOR X-FRAME & 4 DIAGONAL MOTOR BOOMS
+      // 1. CARBON-FIBER QUADROTOR X-FRAME, TRUSS BOOMS & SKI LANDING GEAR
       // =======================================================================
       const airframe = makePart({
         explode: [0, 0, 0],
@@ -867,49 +879,99 @@ export const ScrollyWorkstation: React.FC = () => {
         lit: 0,
         color: [0.914, 0.925, 0.906],
       });
-      // Central structural fuselage plate
-      solid(new THREE.BoxGeometry(2.35, 0.14, 3.25), airframe, 0, 0, 0);
+      // Central chamfered twin-deck carbon-fiber fuselage plates
+      solid(new THREE.BoxGeometry(2.35, 0.09, 3.25), airframe, 0, 0.03, 0);
+      solid(new THREE.BoxGeometry(2.12, 0.07, 2.95), airframe, 0, -0.08, 0);
+      // Carbon deck structural cross-ribs
+      trace3D([[-1.05, 0.08, -1.4], [1.05, 0.08, 1.4]], airframe);
+      trace3D([[1.05, 0.08, -1.4], [-1.05, 0.08, 1.4]], airframe);
       // Protruding 24-pin USB-C receptacle (Molex 217179-0001) at front-left edge for hanging lab tag
       solid(new THREE.BoxGeometry(0.65, 0.18, 0.28), airframe, -0.68, 0.02, 1.72);
-      // 4 Aluminum hex standoffs at corners of central bay
+      // 4 Knurled Aluminum hex standoffs at corners of central bay
       [
         [-0.95, -1.25],
         [0.95, -1.25],
         [-0.95, 1.25],
         [0.95, 1.25],
       ].forEach(([sx, sz]) => {
-        solid(new THREE.CylinderGeometry(0.08, 0.08, 0.55, 8), airframe, sx, 0.32, sz);
+        solid(new THREE.CylinderGeometry(0.085, 0.085, 0.58, 6), airframe, sx, 0.32, sz);
       });
 
-      // 4 Diagonal Carbon-Fiber Quadrotor Booms, Motor Mount Pods & Landing Skids
+      // 4 Diagonal Carbon-Fiber Quadrotor Booms, Reinforced Motor Pods & Navigation Strobes
       const MOTOR_COORDS: [number, number][] = [
-        [-2.45, -2.35], // Front-Left (M1 CW)
-        [2.45, -2.35],  // Front-Right (M2 CCW)
-        [-2.45, 2.35],  // Rear-Left (M3 CCW)
-        [2.45, 2.35],   // Rear-Right (M4 CW)
+        [-2.55, -2.42], // Front-Left (M1 CW — Port Red Strobe)
+        [2.55, -2.42],  // Front-Right (M2 CCW — Starboard Green Strobe)
+        [-2.55, 2.42],  // Rear-Left (M3 CCW — Rear White Beacon)
+        [2.55, 2.42],   // Rear-Right (M4 CW — Rear White Beacon)
       ];
-      MOTOR_COORDS.forEach(([mx2, mz2]) => {
+      MOTOR_COORDS.forEach(([mx2, mz2], idx) => {
         const sx = Math.sign(mx2);
         const sz = Math.sign(mz2);
-        // Angled carbon-fiber arm boom
+        // Reinforced dual-spar carbon-fiber arm boom with diagonal truss bracing
         const armGroup = new THREE.Group();
         armGroup.userData = airframe.userData;
-        armGroup.position.set(sx * 1.62, 0, sz * 1.62);
+        armGroup.position.set(sx * 1.68, 0, sz * 1.66);
         armGroup.rotation.y = Math.atan2(sx, sz);
         airframe.add(armGroup);
-        solid(new THREE.BoxGeometry(0.32, 0.12, 2.35), armGroup, 0, 0, 0);
+        solid(new THREE.BoxGeometry(0.34, 0.12, 2.5), armGroup, 0, 0, 0);
+        // Upper & lower carbon reinforcement flange ribs along boom
+        trace3D([[-0.14, 0.07, -1.15], [0.14, 0.07, -0.4], [-0.14, 0.07, 0.4], [0.14, 0.07, 1.15]], armGroup);
+        // Braided 3-phase ESC motor wire harness along boom underside
+        trace3D([[-0.08, -0.07, -1.2], [-0.08, -0.07, 1.15]], armGroup);
+        trace3D([[0.08, -0.07, -1.2], [0.08, -0.07, 1.15]], armGroup);
 
-        // Circular motor mount pod at arm tip
-        solid(new THREE.CylinderGeometry(0.54, 0.48, 0.14, 24), airframe, mx2, 0.02, mz2);
-        ring(0.58, airframe, mx2, 0.09, mz2);
+        // Stepped CNC Aluminum motor mount pod at arm tip
+        solid(new THREE.CylinderGeometry(0.56, 0.5, 0.15, 24), airframe, mx2, 0.02, mz2);
+        ring(0.6, airframe, mx2, 0.1, mz2);
+        // Outer protective carbon prop-guard arc (quarter-ring facing outward)
+        const guardPts: [number, number, number][] = [];
+        const baseAng = Math.atan2(mz2, mx2);
+        for (let gStep = -6; gStep <= 6; gStep++) {
+          const ga = baseAng + (gStep / 6) * 1.05;
+          guardPts.push([mx2 + Math.cos(ga) * 1.56, 0.28, mz2 + Math.sin(ga) * 1.56]);
+        }
+        trace3D(guardPts, airframe);
 
-        // Vertical carbon landing skid leg & foot under each motor pod
-        solid(new THREE.BoxGeometry(0.12, 0.78, 0.14), airframe, mx2 * 0.88, -0.42, mz2 * 0.88);
-        solid(new THREE.BoxGeometry(0.18, 0.08, 0.58), airframe, mx2 * 0.88, -0.82, mz2 * 0.88);
+        // Aviation Navigation LED Pod mounted under each motor arm tip
+        const isFront = mz2 < 0;
+        const isLeft = mx2 < 0;
+        const ledColor = isFront ? (isLeft ? 0xff4d4d : 0xa6e858) : 0xeaece8;
+        const ledMat = new THREE.MeshBasicMaterial({
+          color: ledColor,
+          transparent: true,
+          opacity: 0.9,
+        });
+        const ledMesh = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), ledMat);
+        ledMesh.position.set(mx2 * 1.05, -0.09, mz2 * 1.05);
+        airframe.add(ledMesh);
+        strobeLeds.push({
+          mat: ledMat,
+          phase: idx * 0.45,
+          doubleFlash: !isFront,
+          baseColor: ledColor,
+        });
+      });
+
+      // Angled Aerospace Carbon Ski-Rail Landing Gear (Left & Right Skids with Struts)
+      [-1.45, 1.45].forEach((lx) => {
+        const s = Math.sign(lx);
+        // Horizontal carbon skid rail
+        solid(new THREE.CylinderGeometry(0.055, 0.055, 3.6, 10), airframe, lx, -1.02, 0);
+        const rail = airframe.children[airframe.children.length - 1];
+        rail.rotation.x = Math.PI / 2;
+        // Front & rear angled support struts connecting fuselage to skid rail
+        [-1.08, 1.08].forEach((lz) => {
+          const strut = new THREE.Group();
+          strut.userData = airframe.userData;
+          strut.position.set(lx - s * 0.24, -0.52, lz);
+          strut.rotation.z = s * 0.42;
+          airframe.add(strut);
+          solid(new THREE.BoxGeometry(0.09, 1.08, 0.11), strut, 0, 0, 0);
+        });
       });
 
       // =======================================================================
-      // 2. 4 BRUSHLESS OUTRUNNER MOTORS & COUNTER-ROTATING TWIN-BLADE PROPELLERS
+      // 2. 4 BRUSHLESS 2207 OUTRUNNER MOTORS, SCULPTED TRI-BLADE PROPS & ROTOR WASH
       // =======================================================================
       const propulsion = makePart({
         explode: [0, 2.35, 0],
@@ -918,31 +980,95 @@ export const ScrollyWorkstation: React.FC = () => {
         color: [0.898, 0.651, 0.294], // #E5A64B aviation amber
       });
       MOTOR_COORDS.forEach(([mx2, mz2], idx) => {
-        // 2207 Brushless Outrunner Stator & Rotor Bell
-        solid(new THREE.CylinderGeometry(0.42, 0.42, 0.34, 24), propulsion, mx2, 0.26, mz2);
-        solid(new THREE.CylinderGeometry(0.08, 0.08, 0.56, 12), propulsion, mx2, 0.44, mz2);
-        ring(0.44, propulsion, mx2, 0.44, mz2);
+        const cw = idx === 0 || idx === 3;
+        // 2207 Brushless Stator Base, Copper Winding Band & Ventilated Rotor Bell
+        solid(new THREE.CylinderGeometry(0.45, 0.47, 0.14, 24), propulsion, mx2, 0.16, mz2);
+        solid(new THREE.CylinderGeometry(0.42, 0.43, 0.26, 24), propulsion, mx2, 0.36, mz2);
+        solid(new THREE.CylinderGeometry(0.32, 0.42, 0.08, 18), propulsion, mx2, 0.52, mz2);
+        solid(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 12), propulsion, mx2, 0.48, mz2);
+        ring(0.46, propulsion, mx2, 0.26, mz2);
+        ring(0.44, propulsion, mx2, 0.48, mz2);
 
-        // Spinning Twin-Blade Propeller & Aerodynamic Thrust Rings
+        // Spinning Sculpted Tri-Blade Airfoil Propeller
         const propSpinner = new THREE.Group();
-        propSpinner.position.set(mx2, 0.52, mz2);
-        propSpinner.rotation.y = idx * 0.8;
+        propSpinner.position.set(mx2, 0.58, mz2);
+        propSpinner.rotation.y = idx * 0.9;
         propSpinner.userData = propulsion.userData;
         propulsion.add(propSpinner);
         spinners.push(propSpinner);
 
-        // Prop hub nut & pitched twin airfoil blades
-        solid(new THREE.CylinderGeometry(0.14, 0.2, 0.16, 16), propSpinner, 0, 0.06, 0);
-        solid(new THREE.BoxGeometry(2.68, 0.032, 0.26), propSpinner, 0, 0.02, 0);
-        solid(new THREE.BoxGeometry(0.32, 0.032, 0.22), propSpinner, -1.22, 0.03, 0.06);
-        solid(new THREE.BoxGeometry(0.32, 0.032, 0.22), propSpinner, 1.22, 0.03, -0.06);
-        // Concentric rotor sweep & tip-vortex rings
-        ring(1.36, propSpinner, 0, 0.02, 0);
-        ring(0.92, propSpinner, 0, 0.02, 0);
+        // Aero spinner cone & flange locknut
+        solid(new THREE.CylinderGeometry(0.06, 0.17, 0.2, 16), propSpinner, 0, 0.09, 0);
+
+        // 3 Pitched Tapered Airfoil Blades (120 degrees apart)
+        for (let b = 0; b < 3; b++) {
+          const bladePivot = new THREE.Group();
+          bladePivot.userData = propulsion.userData;
+          bladePivot.rotation.y = (b * Math.PI * 2) / 3;
+          propSpinner.add(bladePivot);
+
+          const bladePitch = cw ? 0.24 : -0.24;
+          // Root section
+          const root = solid(new THREE.BoxGeometry(0.52, 0.032, 0.22), bladePivot, 0.36, 0.02, 0);
+          root.rotation.x = bladePitch * 1.15;
+          // Mid aerodynamic airfoil section
+          const mid = solid(new THREE.BoxGeometry(0.62, 0.026, 0.26), bladePivot, 0.86, 0.024, 0.02 * (cw ? 1 : -1));
+          mid.rotation.x = bladePitch * 0.85;
+          // Swept winglet tip
+          const tip = solid(new THREE.BoxGeometry(0.34, 0.02, 0.17), bladePivot, 1.28, 0.035, 0.06 * (cw ? 1 : -1));
+          tip.rotation.x = bladePitch * 0.55;
+        }
+
+        // Translucent high-RPM motion-blur rotor sweep disc
+        const discGeo = new THREE.RingGeometry(0.28, 1.44, 48);
+        discGeo.rotateX(-Math.PI / 2);
+        const discMat = new THREE.MeshBasicMaterial({
+          color: cw ? 0xe5a64b : 0xb8ff5c,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const discMesh = new THREE.Mesh(discGeo, discMat);
+        discMesh.position.set(0, 0.02, 0);
+        propSpinner.add(discMesh);
+        rotorDiscMats.push(discMat);
+
+        // Concentric rotor sweep & tip-vortex boundary rings
+        ring(1.45, propSpinner, 0, 0.02, 0);
+        ring(1.02, propSpinner, 0, 0.02, 0);
+
+        // Animated Downwash Airflow Vortex Rings below each rotor
+        for (let w = 0; w < 2; w++) {
+          const wPts: number[] = [];
+          const wr = 0.85 + w * 0.22;
+          const segs = 36;
+          for (let s = 0; s < segs; s += 2) {
+            const a0 = (s / segs) * Math.PI * 2;
+            const a1 = ((s + 1) / segs) * Math.PI * 2;
+            wPts.push(
+              Math.cos(a0) * wr, 0, Math.sin(a0) * wr,
+              Math.cos(a1) * wr, 0, Math.sin(a1) * wr
+            );
+          }
+          const wg = new THREE.BufferGeometry();
+          wg.setAttribute('position', new THREE.Float32BufferAttribute(wPts, 3));
+          const wOp = { value: 0.3 };
+          const wMat = inkMat(wOp, 0.006, idx * 4.1 + w * 2.3, cw ? [0.898, 0.651, 0.294] : [0.65, 0.91, 0.35]);
+          const wLine = new THREE.LineSegments(wg, wMat);
+          wLine.position.set(mx2, 0.2 - w * 0.45, mz2);
+          propulsion.add(wLine);
+          downwashRings.push({
+            mesh: wLine,
+            baseY: 0.35,
+            phase: idx * 0.25 + w * 0.5,
+            mat: wMat,
+          });
+        }
       });
 
       // =======================================================================
-      // 3. UPPER AVIONICS CANOPY, GPS/COMPASS MAST & V-DIPOLE TELEMETRY ANTENNAS
+      // 3. UPPER AVIONICS CANOPY, 2-AXIS STABILIZED GIMBAL, GPS MAST & RF ANTENNAS
       // =======================================================================
       const canopy = makePart({
         explode: [0, 3.75, 0],
@@ -950,29 +1076,85 @@ export const ScrollyWorkstation: React.FC = () => {
         lit: 3,
         color: [0.898, 0.651, 0.294], // #E5A64B aviation amber
       });
-      // Upper avionics shell & spine
+      // Sculpted stepped avionics fairing shell & dorsal spine
       solid(new THREE.BoxGeometry(2.05, 0.09, 2.75), canopy, 0, 0.72, 0);
-      solid(new THREE.BoxGeometry(0.95, 0.2, 1.85), canopy, 0, 0.84, -0.1);
-      // Forward Optical / Gimbal Camera Pod at Nose
-      solid(new THREE.BoxGeometry(0.68, 0.44, 0.48), canopy, 0, 0.52, -1.48);
-      const camLens = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 20);
+      solid(new THREE.BoxGeometry(1.18, 0.18, 2.05), canopy, 0, 0.84, -0.05);
+      solid(new THREE.BoxGeometry(0.66, 0.11, 1.35), canopy, 0, 0.96, 0.05);
+
+      // 2-Axis Stabilized Optical / Thermal Gimbal Yoke at Nose
+      gimbalYawPivot = new THREE.Group();
+      gimbalYawPivot.userData = canopy.userData;
+      gimbalYawPivot.position.set(0, 0.52, -1.52);
+      canopy.add(gimbalYawPivot);
+      // Vibration-damping gimbal mount bracket
+      solid(new THREE.BoxGeometry(0.84, 0.08, 0.32), gimbalYawPivot, 0, 0.24, 0.06);
+      solid(new THREE.BoxGeometry(0.08, 0.42, 0.24), gimbalYawPivot, -0.38, 0.02, 0.02);
+      solid(new THREE.BoxGeometry(0.08, 0.42, 0.24), gimbalYawPivot, 0.38, 0.02, 0.02);
+
+      gimbalPitchPivot = new THREE.Group();
+      gimbalPitchPivot.userData = canopy.userData;
+      gimbalYawPivot.add(gimbalPitchPivot);
+      // Dual-sensor camera body + recessed optical barrel
+      solid(new THREE.BoxGeometry(0.62, 0.4, 0.46), gimbalPitchPivot, 0, 0, -0.04);
+      const camLens = new THREE.CylinderGeometry(0.19, 0.21, 0.28, 24);
       camLens.rotateX(Math.PI / 2);
-      solid(camLens, canopy, 0, 0.52, -1.78);
-      // Vertical GPS / Magnetometer Mast & Puck
-      solid(new THREE.CylinderGeometry(0.06, 0.06, 0.68, 12), canopy, 0, 1.18, -0.55);
-      solid(new THREE.CylinderGeometry(0.52, 0.52, 0.12, 32), canopy, 0, 1.54, -0.55);
-      ring(0.38, canopy, 0, 1.61, -0.55);
-      ring(0.18, canopy, 0, 1.61, -0.55);
-      // Dual 915MHz / 2.4GHz V-Dipole Telemetry Antennas at Rear
-      [-0.52, 0.52].forEach((ax) => {
+      solid(camLens, gimbalPitchPivot, -0.08, 0, -0.34);
+      // Secondary thermal micro-lens
+      const thermLens = new THREE.CylinderGeometry(0.085, 0.095, 0.18, 16);
+      thermLens.rotateX(Math.PI / 2);
+      solid(thermLens, gimbalPitchPivot, 0.18, 0.06, -0.3);
+
+      // Subtle volumetric forward optical / LiDAR scan frustum
+      const coneGeo = new THREE.ConeGeometry(0.95, 2.2, 16, 1, true);
+      coneGeo.rotateX(Math.PI / 2);
+      lidarConeMat = new THREE.MeshBasicMaterial({
+        color: 0xa6e858,
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const lidarCone = new THREE.Mesh(coneGeo, lidarConeMat);
+      lidarCone.position.set(0, -0.06, -1.55);
+      gimbalPitchPivot.add(lidarCone);
+
+      // Vertical Folding GPS / Compass Mast & Ceramic Patch Puck
+      solid(new THREE.CylinderGeometry(0.055, 0.07, 0.72, 12), canopy, 0, 1.2, -0.55);
+      solid(new THREE.CylinderGeometry(0.54, 0.5, 0.13, 32), canopy, 0, 1.58, -0.55);
+      ring(0.4, canopy, 0, 1.65, -0.55);
+      ring(0.2, canopy, 0, 1.65, -0.55);
+
+      // Dual 915MHz / 2.4GHz V-Dipole Telemetry Antennas at Rear + Animated RF Wave Pulses
+      [-0.54, 0.54].forEach((ax, aIdx) => {
         const ant = new THREE.Group();
         ant.userData = canopy.userData;
         ant.position.set(ax, 0.98, 1.32);
-        ant.rotation.z = ax < 0 ? 0.38 : -0.38;
-        ant.rotation.x = 0.25;
+        ant.rotation.z = ax < 0 ? 0.4 : -0.4;
+        ant.rotation.x = 0.26;
         canopy.add(ant);
-        solid(new THREE.CylinderGeometry(0.04, 0.05, 0.95, 10), ant, 0, 0.42, 0);
-        ring(0.24, ant, 0, 0.9, 0);
+        solid(new THREE.CylinderGeometry(0.038, 0.052, 0.98, 10), ant, 0, 0.44, 0);
+        ring(0.22, ant, 0, 0.92, 0);
+
+        // Expanding RF telemetry pulse ring at antenna tip
+        const rfPts: number[] = [];
+        const segs = 32;
+        for (let s = 0; s < segs; s++) {
+          const t0 = (s / segs) * Math.PI * 2;
+          const t1 = ((s + 1) / segs) * Math.PI * 2;
+          rfPts.push(Math.cos(t0) * 0.25, 0, Math.sin(t0) * 0.25, Math.cos(t1) * 0.25, 0, Math.sin(t1) * 0.25);
+        }
+        const rfGeo = new THREE.BufferGeometry();
+        rfGeo.setAttribute('position', new THREE.Float32BufferAttribute(rfPts, 3));
+        const rfMat = inkMat({ value: 0.4 }, 0.004, 11.2 + aIdx * 3.7, [0.898, 0.651, 0.294]);
+        const rfLine = new THREE.LineSegments(rfGeo, rfMat);
+        rfLine.position.set(0, 0.92, 0);
+        ant.add(rfLine);
+        rfWaveRings.push({
+          mesh: rfLine,
+          mat: rfMat,
+          phase: aIdx * 0.5,
+          origin: new THREE.Vector3(0, 0.92, 0),
+        });
       });
 
       // =======================================================================
@@ -1139,15 +1321,89 @@ export const ScrollyWorkstation: React.FC = () => {
             u.op.value += (o - u.op.value) * fadeK;
           });
 
+          const explodeAmt = smoother(0.12, 1.15, sv);
+          const hoverWeight = (1 - dive) * (1 - explodeAmt * 0.72);
+
           if (!reduced) {
-            // Counter-rotating CW / CCW quadrotor propellers
+            // High-RPM counter-rotating CW/CCW tri-blade rotors (throttle down smoothly during exploded view)
+            const rpmSpeed = lerp(16.5, 2.8, explodeAmt);
             spinners.forEach((sp, i) => {
               const dir = i === 0 || i === 3 ? 1 : -1;
-              sp.rotation.y = t * 3.2 * dir;
+              sp.rotation.y += dt * rpmSpeed * dir;
             });
-            // Subtle hover attitude oscillation of the entire drone/hardware assembly
-            stack.position.y = Math.sin(t * 1.6) * 0.08 * (1 - dive);
-            stack.rotation.z = 0.04 + Math.sin(t * 1.1) * 0.025 * (1 - dive);
+
+            // Motion-blur rotor disc visibility scales with RPM & fades during dive
+            const discOp = lerp(0.11, 0.015, explodeAmt) * (1 - dive);
+            rotorDiscMats.forEach((m) => {
+              m.opacity = discOp;
+            });
+
+            // Pointer-reactive flight banking (smoothly damped toward cursor when hovering)
+            const ptrX = mx.inside && !mobile ? (mx.x / Math.max(1, W) - 0.5) * 2 : 0;
+            const ptrY = mx.inside && !mobile ? (mx.y / Math.max(1, H) - 0.5) * 2 : 0;
+            const targetPitch = ptrY * 0.09 * hoverWeight;
+            const targetRoll = -ptrX * 0.12 * hoverWeight;
+            const targetYaw = ptrX * 0.08 * hoverWeight;
+            const bankK = 1 - Math.exp(-dt * 4.5);
+            bankPitch += (targetPitch - bankPitch) * bankK;
+            bankRoll += (targetRoll - bankRoll) * bankK;
+            bankYaw += (targetYaw - bankYaw) * bankK;
+
+            // Realistic 6-DOF multi-harmonic hover micro-turbulence + pointer banking
+            const heave = (Math.sin(t * 1.7) * 0.09 + Math.sin(t * 3.1 + 0.8) * 0.025) * (1 - dive);
+            const microPitch = (Math.sin(t * 1.3 + 0.4) * 0.022 + Math.cos(t * 2.7) * 0.008) * hoverWeight;
+            const microRoll = (Math.sin(t * 1.1) * 0.028 + Math.sin(t * 2.3 + 1.2) * 0.01) * hoverWeight;
+            stack.position.y = heave;
+            stack.rotation.x = 0.1 + microPitch + bankPitch;
+            stack.rotation.y = -0.32 + bankYaw;
+            stack.rotation.z = 0.04 + microRoll + bankRoll;
+
+            // 2-Axis Stabilized Gimbal counter-stabilizes against airframe pitch/roll + subtly tracks pointer
+            if (gimbalYawPivot && gimbalPitchPivot) {
+              gimbalYawPivot.rotation.y = clamp(-bankYaw * 0.65 + ptrX * 0.22 * hoverWeight, -0.42, 0.42);
+              gimbalPitchPivot.rotation.x = clamp(-microPitch - bankPitch * 0.8 + ptrY * 0.16 * hoverWeight, -0.35, 0.35);
+            }
+
+            // Volumetric optical/LiDAR scan cone subtle pulse when assembled
+            if (lidarConeMat) {
+              lidarConeMat.opacity = (0.045 + Math.sin(t * 2.8) * 0.018) * hoverWeight;
+            }
+
+            // Downwash vortex rings descend & expand beneath each spinning rotor
+            downwashRings.forEach((dr) => {
+              const p = (t * 0.85 + dr.phase) % 1;
+              dr.mesh.position.y = dr.baseY - p * 1.45;
+              const sc = 0.85 + p * 0.48;
+              dr.mesh.scale.set(sc, 1, sc);
+              dr.mesh.rotation.y = t * 2.2;
+              dr.mat.uniforms.uOp.value = Math.sin(p * Math.PI) * 0.38 * hoverWeight;
+            });
+
+            // Expanding RF telemetry pulse waves from dual V-dipole antennas
+            rfWaveRings.forEach((rf) => {
+              const p = (t * 0.65 + rf.phase) % 1;
+              const sc = 1 + p * 3.2;
+              rf.mesh.scale.set(sc, 1, sc);
+              rf.mat.uniforms.uOp.value = (1 - p) * 0.55 * (1 - dive);
+            });
+
+            // Authentic aviation navigation strobes (Port Red / Starboard Green / Rear double-flash White)
+            strobeLeds.forEach((led) => {
+              const cycle = (t + led.phase) % 1.6;
+              let intensity = 0.35;
+              if (led.doubleFlash) {
+                intensity = (cycle < 0.07 || (cycle > 0.16 && cycle < 0.23)) ? 1.0 : 0.15;
+              } else {
+                intensity = cycle < 0.1 ? 1.0 : 0.55;
+              }
+              led.mat.opacity = intensity * (1 - dive);
+            });
+          } else {
+            // Reduced-motion: keep upgraded drone cleanly visible and level
+            rotorDiscMats.forEach((m) => (m.opacity = 0.05 * (1 - dive)));
+            downwashRings.forEach((dr) => (dr.mat.uniforms.uOp.value = 0));
+            rfWaveRings.forEach((rf) => (rf.mat.uniforms.uOp.value = 0));
+            if (lidarConeMat) lidarConeMat.opacity = 0.04 * (1 - dive);
           }
 
           const r = mobile ? 31 : 19.2;
